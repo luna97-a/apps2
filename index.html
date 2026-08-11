@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱모음</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f2328;
+    --ink-soft:#5c6570;
+    --leaf:#2f6f6a;
+    --leaf-deep:#265b57;
+    --leaf-pale:#e8eeee;
+    --soil:#f6f7f8;
+    --paper:#ffffff;
+    --line:#e3e6e9;
+    --warn:#8a6d20;
+    --warn-pale:#fdf6e3;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--soil);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    background:#ffffff;border-bottom:1px solid var(--line);
+    padding:18px 28px;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{width:44px;height:44px;border-radius:12px;background:var(--leaf-pale);display:grid;place-items:center;font-size:22px;}
+  .brand h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;}
+  .brand h1 em{font-size:15px;color:var(--ink-soft);font-weight:500;font-style:normal;margin-left:6px;}
+  .head-right{display:flex;align-items:center;gap:14px;}
+  .tagline{color:var(--ink-soft);font-size:15px;}
+  .refresh{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+    font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer;
+  }
+  .refresh:hover{border-color:var(--leaf);color:var(--leaf-deep);}
+
+  nav.tabs{background:#ffffff;border-bottom:1px solid var(--line);padding:0 28px;display:flex;gap:8px;overflow-x:auto;}
+  nav.tabs button{
+    background:none;border:none;cursor:pointer;white-space:nowrap;
+    font:inherit;font-size:16px;font-weight:700;color:var(--ink-soft);
+    padding:14px 22px;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;
+  }
+  nav.tabs button[aria-selected="true"]{color:var(--leaf-deep);background:var(--leaf-pale);border-bottom-color:var(--leaf);}
+
+  .notice{
+    max-width:900px;margin:22px auto 0;padding:16px 20px;
+    background:var(--warn-pale);border:1px solid #ecdfb8;border-radius:14px;
+    color:var(--warn);font-size:15px;line-height:1.7;
+  }
+  .notice b{color:#6b5416;}
+  .notice code{background:#fff;padding:2px 6px;border-radius:5px;font-size:13px;}
+
+  .filters{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:26px 20px 6px;}
+  .chip{
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+    font:inherit;font-size:15px;font-weight:600;padding:11px 24px;border-radius:999px;cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,40,50,.08);}
+  .chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff;}
+
+  .search{display:flex;justify-content:center;padding:14px 20px 0;}
+  .search input{
+    width:min(420px,100%);padding:11px 18px;border-radius:999px;
+    border:1px solid var(--line);background:var(--paper);font:inherit;font-size:15px;color:var(--ink);
+  }
+  .search input:focus{outline:2px solid var(--leaf);outline-offset:1px;}
+
+  main{padding:24px 28px 60px;}
+  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));max-width:1600px;margin:0 auto;}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(30,40,50,.10);}
+  .card:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;}
+  .thumb{position:relative;aspect-ratio:16/10;background:var(--leaf-pale);display:grid;place-items:center;font-size:56px;}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .badge{position:absolute;top:12px;right:12px;background:var(--leaf-pale);color:var(--leaf-deep);font-size:13px;font-weight:700;padding:5px 11px;border-radius:8px;}
+  .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1;gap:12px;}
+  .body h2{margin:0;font-size:21px;font-weight:800;color:var(--leaf-deep);letter-spacing:-.02em;line-height:1.3;}
+  .body p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--leaf);font-weight:600;}
+  .enter{margin-top:auto;padding-top:6px;font-size:15px;font-weight:700;color:var(--leaf-deep);display:flex;align-items:center;gap:7px;}
+  .card:hover .enter span{transform:translateX(4px);}
+  .enter span{transition:transform .16s ease;}
+
+  .state{text-align:center;color:var(--ink-soft);padding:70px 20px;font-size:16px;line-height:1.7;}
+  footer{text-align:center;color:var(--ink-soft);font-size:14px;padding:0 20px 40px;}
+
+  @media (max-width:600px){
+    header,nav.tabs,main{padding-left:16px;padding-right:16px;}
+    .brand h1{font-size:22px;}
+    .tagline{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">▦</div>
+    <h1>앱모음</h1>
+  </div>
+  <div class="head-right">
+    <div class="tagline">수업에 쓰는 웹앱 모음</div>
+    <button class="refresh" id="refresh" type="button">새로 불러오기</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<div id="notice"></div>
+
+<div class="filters" id="filters"></div>
+<div class="search">
+  <input id="search" type="search" placeholder="앱 이름이나 태그로 찾기" aria-label="앱 검색">
+</div>
+
+<main>
+  <p class="state" id="state">시트에서 앱 목록을 불러오는 중입니다…</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer id="count"></footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   ① 구글 시트를 "웹에 게시"한 CSV 주소를 아래에 붙여 넣으세요.
+
+   구글 시트 → 파일 → 공유 → 웹에 게시
+     · 게시할 시트: 앱목록
+     · 형식: 쉼표로 구분된 값(.csv)
+     · [게시] 를 누르면 나오는 주소를 그대로 복사
+
+   주소는 아래처럼 생겼습니다.
+   https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?gid=0&single=true&output=csv
+   ══════════════════════════════════════════════════════════ */
+
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTk16Ewp_llp6b9ktqGyOjBacmYNcJdIT3rHJpcwACi5klx0hwb7ii9oGcwoDYri_bcWiwcr1oUOrp9/pub?gid=849519929&single=true&output=csv";
+
+/* ② 시트 첫 줄(머리글)은 아래 이름을 그대로 써 주세요.
+      이름 | 설명 | 주소 | 분류 | 태그 | 이모지 | 이미지 | 표시
+      순서는 바뀌어도 되고, 필요 없는 열은 빼도 됩니다.
+
+      나중에 앱을 큰 갈래로 나누고 싶어지면 '그룹' 열을 추가하세요.
+      서로 다른 값이 두 가지 이상 들어가면 위쪽에 탭이 자동으로 생깁니다. */
+
+const COLS = {
+  title: ["이름", "앱이름", "제목"],
+  desc:  ["설명", "소개"],
+  url:   ["주소", "링크", "url", "URL"],
+  group: ["그룹", "탭"],
+  cat:   ["분류", "카테고리"],
+  tags:  ["태그"],
+  emoji: ["이모지"],
+  image: ["이미지", "썸네일"],
+  show:  ["표시", "공개"]
+};
+
+/* ── 아래는 손대지 않아도 됩니다 ─────────────────────────── */
+
+
+const SAMPLE = [
+  { title:"AI 옷 바꾸기", desc:"AI를 활용해 옷 스타일을 바꿔 보고 피팅 시뮬레이션처럼 활용할 수 있는 앱입니다.",
+    url:"#", group:"앱모음", category:"교과", tags:["AI","의상","피팅"], emoji:"👗", image:"" },
+  { title:"미술 감상 · 관찰 · 프롬프트", desc:"작품을 자세히 관찰하고 감상한 뒤 프롬프트 활동까지 이어지는 미술 수업 도구입니다.",
+    url:"#", group:"앱모음", category:"교과", tags:["미술","감상","프롬프트"], emoji:"🎨", image:"" },
+  { title:"동아리 활동 기록장", desc:"창의적 체험활동 시간에 학생이 직접 활동을 기록하고 되돌아봅니다.",
+    url:"#", group:"앱모음", category:"창체", tags:["창체","동아리","기록"], emoji:"📓", image:"" }
+];
+
+let APPS = [];
+let groups = [];
+let curGroup = "";
+let curCat = "전체";
+let keyword = "";
+
+const tabsEl = document.getElementById("tabs");
+const filtersEl = document.getElementById("filters");
+const gridEl = document.getElementById("grid");
+const stateEl = document.getElementById("state");
+const countEl = document.getElementById("count");
+const noticeEl = document.getElementById("notice");
+
+/* 따옴표·줄바꿈까지 처리하는 CSV 해석기 */
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (quoted){
+      if (c === '"'){
+        if (text[i+1] === '"'){ field += '"'; i++; }
+        else quoted = false;
+      } else field += c;
+    } else {
+      if (c === '"') quoted = true;
+      else if (c === ","){ row.push(field); field = ""; }
+      else if (c === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+      else field += c;
+    }
+  }
+  row.push(field);
+  if (row.some(v => v.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function pick(headers, names){
+  for (const n of names){
+    const i = headers.findIndex(h => h === n.toLowerCase());
+    if (i !== -1) return i;
+  }
+  return -1;
+}
+
+function rowsToApps(rows){
+  if (!rows.length) return [];
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  const idx = {};
+  for (const key in COLS) idx[key] = pick(headers, COLS[key]);
+
+  return rows.slice(1).map(r => {
+    const get = k => (idx[k] === -1 || r[idx[k]] === undefined) ? "" : r[idx[k]].trim();
+    return {
+      title: get("title"),
+      desc: get("desc"),
+      url: get("url"),
+      group: get("group") || "앱모음",
+      category: get("cat") || "기타",
+      tags: get("tags") ? get("tags").split(/[,·]/).map(t => t.trim().replace(/^#/, "")).filter(Boolean) : [],
+      emoji: get("emoji"),
+      image: get("image"),
+      show: get("show")
+    };
+  }).filter(a =>
+    a.title && a.url &&
+    !["n","no","숨김","비공개","false","x"].includes(a.show.toLowerCase())
+  );
+}
+
+async function load(){
+  stateEl.hidden = false;
+  stateEl.textContent = "앱 목록을 불러오는 중입니다…";
+  gridEl.innerHTML = "";
+
+  if (!SHEET_CSV_URL){
+    APPS = SAMPLE;
+    noticeEl.innerHTML =
+      '<div class="notice"><b>아직 시트가 연결되지 않았습니다.</b><br>' +
+      '이 파일을 메모장이나 편집기로 열어 <code>const SHEET_CSV_URL = ""</code> 안에 ' +
+      '구글 시트의 웹 게시 CSV 주소를 붙여 넣으면, 아래 예시 대신 실제 앱 목록이 나타납니다.</div>';
+    finish();
+    return;
+  }
+
+  try {
+    const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "_=" + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const apps = rowsToApps(parseCSV(await res.text()));
+    if (!apps.length) throw new Error("EMPTY");
+    APPS = apps;
+    noticeEl.innerHTML = "";
+    finish();
+  } catch (err) {
+    stateEl.hidden = false;
+    stateEl.innerHTML =
+      "시트를 불러오지 못했습니다.<br>" +
+      "주소가 <b>웹에 게시</b>로 만든 CSV 주소인지, 시트에 <b>이름</b>과 <b>주소</b> 열이 채워져 있는지 확인해 주세요.";
+    gridEl.innerHTML = "";
+    countEl.textContent = "";
+    tabsEl.innerHTML = "";
+    filtersEl.innerHTML = "";
+    console.error(err);
+  }
+}
+
+function finish(){
+  groups = [...new Set(APPS.map(a => a.group))];
+  if (!groups.includes(curGroup)) curGroup = groups[0];
+  tabsEl.innerHTML = "";
+  groups.forEach(g => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.dataset.group = g;
+    b.textContent = g;
+    b.onclick = () => { curGroup = g; curCat = "전체"; render(); };
+    tabsEl.appendChild(b);
+  });
+  tabsEl.hidden = groups.length < 2;   /* 그룹이 하나뿐이면 탭 줄을 숨깁니다 */
+  stateEl.hidden = true;
+  render();
+}
+
+function renderFilters(){
+  const cats = ["전체", ...new Set(APPS.filter(a => a.group === curGroup).map(a => a.category))];
+  filtersEl.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = c;
+    b.setAttribute("aria-pressed", String(c === curCat));
+    b.onclick = () => { curCat = c; render(); };
+    filtersEl.appendChild(b);
+  });
+}
+
+function render(){
+  [...tabsEl.children].forEach(b => b.setAttribute("aria-selected", String(b.dataset.group === curGroup)));
+  renderFilters();
+
+  const k = keyword.trim().toLowerCase();
+  const list = APPS.filter(a =>
+    a.group === curGroup &&
+    (curCat === "전체" || a.category === curCat) &&
+    (!k || (a.title + a.desc + a.tags.join(" ")).toLowerCase().includes(k))
+  );
+
+  gridEl.innerHTML = "";
+  list.forEach(a => {
+    const card = document.createElement("a");
+    card.className = "card";
+    card.href = a.url;
+    card.target = "_blank";
+    card.rel = "noopener";
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    if (a.image){
+      const img = document.createElement("img");
+      img.src = a.image; img.alt = ""; img.loading = "lazy";
+      img.onerror = () => { img.remove(); thumb.prepend(document.createTextNode(a.emoji || "▦")); };
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = a.emoji || "▦";
+    }
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = "#" + a.category;
+    thumb.appendChild(badge);
+
+    const body = document.createElement("div");
+    body.className = "body";
+    const h2 = document.createElement("h2"); h2.textContent = a.title;
+    const p = document.createElement("p"); p.textContent = a.desc;
+    const tags = document.createElement("div"); tags.className = "tags";
+    a.tags.forEach(t => { const s = document.createElement("span"); s.textContent = "#" + t; tags.appendChild(s); });
+    const enter = document.createElement("div");
+    enter.className = "enter";
+    enter.innerHTML = "앱 들어가기 <span>→</span>";
+
+    body.append(h2, p, tags, enter);
+    card.append(thumb, body);
+    gridEl.appendChild(card);
+  });
+
+  if (!list.length){
+    stateEl.hidden = false;
+    stateEl.textContent = "조건에 맞는 앱이 없습니다. 다른 낱말로 찾아보세요.";
+  } else {
+    stateEl.hidden = true;
+  }
+  countEl.textContent = "앱 " + list.length + "개";
+}
+
+document.getElementById("search").addEventListener("input", e => { keyword = e.target.value; render(); });
+document.getElementById("refresh").addEventListener("click", load);
+
+load();
+</script>
+</body>
+</html>
